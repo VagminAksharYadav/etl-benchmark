@@ -1,0 +1,4 @@
+sqlmesh
+psycopg2-binary
+clickhouse-connect
+duckdb

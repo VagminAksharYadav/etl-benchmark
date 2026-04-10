@@ -1,0 +1,16 @@
+gateways:
+  ch:
+    connection:
+      type: clickhouse
+      host: localhost
+      port: 8123
+      username: default
+      password: clickhouse_pass
+    state_connection:
+      type: duckdb
+      database: ./ch_state.db
+
+default_gateway: ch
+
+model_defaults:
+  dialect: clickhouse

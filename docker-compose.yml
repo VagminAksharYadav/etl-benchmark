@@ -1,0 +1,57 @@
+services:
+  source-pg:
+    image: postgres:16
+    container_name: source-pg
+    environment:
+      POSTGRES_USER: source_user
+      POSTGRES_PASSWORD: source_pass
+      POSTGRES_DB: source
+    ports:
+      - "5501:5432"
+    volumes:
+      - ./init/source-pg:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U source_user -d source"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  analytics-pg:
+    image: postgres:16
+    container_name: analytics-pg
+    environment:
+      POSTGRES_USER: analytics_user
+      POSTGRES_PASSWORD: analytics_pass
+      POSTGRES_DB: analytics
+    ports:
+      - "5502:5432"
+    volumes:
+      - ./init/analytics-pg:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U analytics_user -d analytics"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    container_name: clickhouse
+    environment:
+      CLICKHOUSE_PASSWORD: clickhouse_pass
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - ./init/clickhouse:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--password", "clickhouse_pass", "--query", "SELECT 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+networks:
+  default:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.100.0.0/24
